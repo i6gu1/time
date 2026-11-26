@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TimeGuard — حارس الملفات</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">TG</div>
+          <div>
+            <h1>TimeGuard</h1>
+            <p>آلة زمن وحارس لملفاتك</p>
+          </div>
+        </div>
+
+        <section class="panel" id="vault-panel">
+          <header class="panel-head">
+            <h2>الخزنة المشفرة</h2>
+            <span class="badge" id="vault-badge">مقفلة</span>
+          </header>
+
+          <form id="vault-setup" class="stack hidden">
+            <p class="hint">
+              اختر كلمة سر قوية. لا تُحفظ كلمة السر نفسها على الجهاز، بل يُشتق منها
+              مفتاح التشفير فقط.
+            </p>
+            <input type="password" id="setup-password" placeholder="كلمة سر جديدة (8 أحرف على الأقل)" autocomplete="new-password" />
+            <input type="password" id="setup-password-confirm" placeholder="تأكيد كلمة السر" autocomplete="new-password" />
+            <button type="submit" class="btn primary">إنشاء الخزنة</button>
+          </form>
+
+          <form id="vault-unlock" class="stack hidden">
+            <p class="hint">أدخل كلمة السر لفتح النسخ الاحتياطية وبدء الحماية.</p>
+            <input type="password" id="unlock-password" placeholder="كلمة السر" autocomplete="current-password" />
+            <button type="submit" class="btn primary">فتح الخزنة</button>
+          </form>
+
+          <div id="vault-open" class="stack hidden">
+            <p class="hint">الخزنة مفتوحة. النسخ الاحتياطية مشفّرة ومضغوطة على جهازك فقط.</p>
+            <button type="button" class="btn ghost" id="lock-vault">قفل الخزنة</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h2>المجلدات المراقبة</h2>
+            <span class="badge" id="folder-count">0</span>
+          </header>
+          <ul id="folder-list" class="folder-list"></ul>
+          <div class="row">
+            <button type="button" class="btn ghost" id="add-folder">إضافة مجلد</button>
+          </div>
+          <p class="hint tiny">
+            راقب المستندات أو سطح المكتب أو مجلد مشروعك فقط. مجلد الخزنة ومناطق
+            النظام مستثناة تلقائياً.
+          </p>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h2>الحارس الشخصي</h2>
+            <span class="badge" id="guard-badge">متوقف</span>
+          </header>
+          <button type="button" class="btn primary wide" id="toggle-monitor" disabled>بدء المراقبة</button>
+          <p class="hint tiny">
+            يتوقف الحارس تلقائياً عند اكتشاف تعديل جماعي عالي العشوائية، حتى لا
+            تُحفظ ملفات تالفة.
+          </p>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h2 class="page-title">الخط الزمني لملفاتك</h2>
+            <p class="page-sub" id="data-dir">—</p>
+          </div>
+          <div class="status-pill" id="status-pill"><span class="dot"></span><span>جارٍ التحميل…</span></div>
+        </header>
+
+        <div id="emergency-banner" class="alert hidden">
+          <div>
+            <strong>وضع الطوارئ مفعّل</strong>
+            <p id="emergency-text">تم إيقاف أخذ النسخ مؤقتاً.</p>
+          </div>
+          <button type="button" class="btn danger" id="clear-emergency">تجاهل واستئناف</button>
+        </div>
+
+        <section class="stats">
+          <article class="stat-card">
+            <span class="stat-label">النسخ المحفوظة</span>
+            <strong id="stat-snapshots">0</strong>
+            <span class="stat-meta" id="stat-session">0 في هذه الجلسة</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">حجم الخزنة</span>
+            <strong id="stat-vault">0 بايت</strong>
+            <span class="stat-meta">مشفّر ومضغوط</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">تهديدات مسجّلة</span>
+            <strong id="stat-threats">0</strong>
+            <span class="stat-meta">هجمات محتملة</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">المجلدات</span>
+            <strong id="stat-folders">0</strong>
+            <span class="stat-meta">تحت المراقبة</span>
+          </article>
+        </section>
+
+        <section class="panel timeline-panel">
+          <header class="panel-head timeline-head">
+            <h2>آخر التعديلات</h2>
+            <input type="search" id="snapshot-filter" placeholder="ابحث باسم الملف أو المسار…" />
+            <button type="button" class="btn ghost" id="refresh-timeline">تحديث</button>
+          </header>
+          <div id="snapshot-list" class="snapshot-list">
+            <p class="empty">لا توجد نسخ بعد. أضف مجلداً وابدأ المراقبة.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h2>سجل التهديدات</h2>
+            <button type="button" class="btn ghost" id="refresh-threats">تحديث</button>
+          </header>
+          <ul id="threat-list" class="threat-list">
+            <li class="empty">لم يُرصد أي نشاط مشبوه.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

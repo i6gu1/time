@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TimeGuard",
+  "mainBinaryName": "TimeGuard",
+  "version": "0.1.0",
+  "identifier": "com.timeguard.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "TimeGuard — حارس الملفات",
+        "width": 1220,
+        "height": 800,
+        "minWidth": 980,
+        "minHeight": 660,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "TimeGuard Project",
+    "copyright": "© 2026 TimeGuard Project",
+    "category": "Utility",
+    "shortDescription": "Local time machine and ransomware guard for your files",
+    "longDescription": "TimeGuard snapshots every change to the folders you choose, encrypts the backups with your own password and watches file activity to stop ransomware before it spreads. Everything stays on your computer.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}

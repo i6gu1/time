@@ -1,0 +1,94 @@
+لبناء هذا المشروع باحترافية وتجنب الأخطاء التي واجهتك سابقاً مع Cargo.toml، أفضل طريقة هي تقسيم المشروع باستخدام ميزة Cargo Workspace. هذا الهيكل يفصل "المحرك الأساسي" (الذي يعمل في الخلفية) عن "الواجهة الرسومية" (Tauri)، ويجعل الكود نظيفاً وسهل الصيانة.
+
+1. شجرة المجلدات المقترحة للمشروع
+
+أنشئ مجلداً رئيسياً باسم TimeGuard ورتب داخله الملفات والمجلدات بهذا الشكل:
+text
+TimeGuard/
+├── Cargo.toml                  <-- ملف إدارة مساحة العمل (Workspace)
+├── crates/
+│   └── timeguard-core/         <-- المحرك الأساسي (الذكاء، المراقبة، التشفير)
+│       ├── Cargo.toml
+│       └── src/
+│           ├── lib.rs          <-- نقطة الربط الرئيسية للمكتبة
+│           ├── watcher.rs      <-- مراقبة الملفات (notify + debounce)
+│           ├── guard.rs        <-- درع مكافحة الفدية (الإنتروبيا والسرعة)
+│           ├── vault.rs        <-- التشفير والضغط (AES-GCM + Zstd)
+│           └── db.rs           <-- إدارة قاعدة البيانات (SQLite)
+└── src-tauri/                  <-- تطبيق الواجهة الرسومية والخلفية (Tauri)
+    ├── Cargo.toml
+    ├── tauri.conf.json
+    └── src/
+        └── main.rs             <-- يشغل المحرك ويربطه بواجهة HTML/JS
+Use code with caution.
+
+2. إعداد ملفات Cargo.toml (بدون أخطاء)
+
+تذكر أن الملف الرئيسي في الأعلى هو Virtual Manifest (ملف إداري فقط)، لذلك ممنوع وضع قسم [dependencies] بداخله، بل نضعه داخل كل مشروع فرعي.
+• الملف الرئيسي (TimeGuard/Cargo.toml). وظيفته فقط تعريف المشاريع الموجودة داخل مجلدك.
+toml
+[workspace]
+resolver = "2"
+members = [
+    "crates/timeguard-core",
+    "src-tauri"
+]
+Use code with caution.
+• ملف المحرك الأساسي (crates/timeguard-core/Cargo.toml). هنا نضع جميع المكتبات التي ستقوم بالعمل الثقيل.
+toml
+[package]
+name = "timeguard-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# للمراقبة والتعامل غير المتزامن
+tokio = { version = "1", features = ["full"] }
+notify = "6.1"
+notify-debouncer-mini = "0.4"
+
+# للتشفير والضغط
+aes-gcm = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+zstd = "0.13"
+
+# لقاعدة البيانات وإدارة الأخطاء
+rusqlite = { version = "0.31", features = ["bundled"] }
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+Use code with caution.
+• ملف الواجهة (src-tauri/Cargo.toml). يستدعي المحرك الأساسي الذي بنيناه كأنه مكتبة جاهزة.
+toml
+[package]
+name = "timeguard-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# استدعاء المحرك الأساسي من المجلد المحلي
+timeguard-core = { path = "../crates/timeguard-core" }
+tauri = { version = "2.0", features = [] }
+serde_json = "1.0"
+Use code with caution.
+
+3. خطوات إنشاء هذا الهيكل عملياً
+
+افتح موجه الأوامر (CMD أو PowerShell) داخل المجلد الذي تريد وضع المشروع فيه ونفذ هذه الأوامر بالترتيب:
+• الخطوة الأولى. أنشئ المجلد الرئيسي وادخل إليه:bash
+mkdir TimeGuard
+cd TimeGuard
+Use code with caution.
+• الخطوة الثانية. أنشئ مجلد crates وبداخله مشروع المحرك كمكتبة (--lib):bash
+mkdir crates
+cargo new crates/timeguard-core --lib
+Use code with caution.
+• الخطوة الثالثة. أنشئ ملف Cargo.toml الرئيسي في مجلد TimeGuard وضع فيه كود [workspace] المذكور في الأعلى.
+• الخطوة الرابعة. تأكد أن كل شيء يعمل بشكل سليم عبر تشغيل أمر البناء:bash
+cargo check
+Use code with caution.
+
+لماذا هذا التقسيم هو الأفضل لمشروعك؟
+
+• سرعة التطوير. يمكنك اختبار كود المراقبة والتشفير داخل timeguard-core وتشغيله في ثوانٍ دون الحاجة لتشغيل واجهة المستخدم في كل مرة.
+• إعادة الاستخدام. إذا قررت مستقبلاً تحويل البرنامج ليعمل من سطر الأوامر (CLI) أو كخدمة ويندوز صامتة (Windows Service)، ستكون كل الأكواد جاهزة ومعزولة تماماً عن الواجهة.
